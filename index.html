@@ -1530,9 +1530,61 @@
   </footer>
 
   <script>
-    // Встраивание официального ролика VK Видео по клику (без автозвука при загрузке)
+    // Живой плеер VK Видео на HTTPS/HTTP (с попыткой немого автовоспроизведения через VK.VideoPlayer API и офлайн-фолбэком для file://)
     (function () {
-            // Подсветка активного пункта оглавления при прокрутке
+      var stage = document.getElementById('factoryVideoStage');
+      if (stage && window.location.protocol !== 'file:') {
+        var wrap = document.createElement('div');
+        wrap.className = 'video-stage';
+        wrap.id = 'factoryVideoStage';
+        var ifr = document.createElement('iframe');
+        ifr.id = 'glsVkPlayer';
+        ifr.title = 'Производство GLS Pharmaceuticals (VK Видео)';
+        ifr.src = 'https://vk.ru/video_ext.php?oid=-205708650&id=456239749&hd=3&autoplay=1&js_api=1';
+        ifr.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;');
+        ifr.setAttribute('allowfullscreen', '1');
+        ifr.setAttribute('frameborder', '0');
+        wrap.appendChild(ifr);
+        stage.parentNode.replaceChild(wrap, stage);
+
+        var vkScript = document.createElement('script');
+        vkScript.src = 'https://vkvideo.ru/js/api/videoplayer.js';
+        vkScript.async = true;
+        vkScript.onload = function () {
+          if (!window.VK || !VK.VideoPlayer) return;
+          try {
+            var player = VK.VideoPlayer(ifr);
+            var tryAutoPlay = function () {
+              try { player.mute(); player.play(); } catch (e) {}
+            };
+            player.on('inited', function () {
+              tryAutoPlay();
+            });
+            player.on('ended', function () {
+              try { player.seek(0); player.play(); } catch (e) {}
+            });
+            if ('IntersectionObserver' in window) {
+              var vObs = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting && player.getState && player.getState() !== 'playing') {
+                    tryAutoPlay();
+                  }
+                });
+              }, { threshold: 0.35 });
+              vObs.observe(wrap);
+            }
+            var heroVideoBtn = document.querySelector('a[href="#production"].btn-outline');
+            if (heroVideoBtn) {
+              heroVideoBtn.addEventListener('click', function () {
+                setTimeout(tryAutoPlay, 400);
+              });
+            }
+          } catch (e) {}
+        };
+        document.head.appendChild(vkScript);
+      }
+
+      // Подсветка активного пункта оглавления при прокрутке
       var links = Array.prototype.slice.call(document.querySelectorAll('.toc-link'));
       var map = {};
       links.forEach(function (a) {
