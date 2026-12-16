@@ -189,7 +189,7 @@
     }
     .hero-photo[aria-hidden="false"] { opacity: 1; }
     .hero-seals-wrap {
-      position: absolute; inset: 8px 0 auto; z-index: 2; pointer-events: none;
+      position: absolute; inset: 56px 0 auto; z-index: 2; pointer-events: none;
     }
     .hero-seals {
       pointer-events: auto;
@@ -227,6 +227,7 @@
     }
     @media (max-width: 640px) {
       .hero-banner { min-height: 330px; }
+      .hero-seals-wrap { top: 32px; }
       .hero-seals { width: min(338px, 100%); padding: 5px 8px; gap: 3px; border-radius: 10px; }
       .seal-row img { height: 35px; }
       .seal-ids { font-size: min(9px, 2.4vw); line-height: 12px; }
@@ -239,10 +240,10 @@
     .hero-team {
       object-position: center top;
       background: linear-gradient(115deg, #d9e2ef, #f2f4fa 55%, #c7d6e9);
-      padding-top: max(0px, 118px - 8.5vw);
+      padding-top: max(0px, 158px - 8.5vw);
     }
     @media (max-width: 640px) {
-      .hero-team { padding-top: max(66px, 330px - 76vw); }
+      .hero-team { padding-top: max(90px, 330px - 76vw); }
     }
     @media (min-width: 2000px) {
       .hero-banner { max-height: 27vw; }
