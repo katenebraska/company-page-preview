@@ -189,15 +189,17 @@
     }
     .hero-photo[aria-hidden="false"] { opacity: 1; }
     .hero-seals {
-      position: absolute; top: 24px; left: max(24px, 50% - 576px); z-index: 2;
-      display: grid; gap: 10px; padding: 14px 18px 11px; border-radius: 17px;
-      background: rgba(255,255,255,.97); box-shadow: 0 5px 26px #04135424;
-      color: var(--gls-navy-dark); text-decoration: none;
+      position: absolute; bottom: 64px; right: 24px; z-index: 2;
+      display: grid; width: 404px; padding: 9px 13px; gap: 6px; border-radius: 15px;
+      background: rgba(12,22,36,.48); border: 1px solid rgba(255,255,255,.18);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: white; text-decoration: none;
     }
-    .seal-row, .seal-ids { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-    .seal-row img { display: block; width: auto; height: 62px; }
-    .seal-row img:nth-child(2) { height: 52px; }
-    .seal-ids { border-top: 1px solid #dce3ef; padding-top: 8px; font: 600 12px/1.35 Arial,sans-serif; }
+    .seal-row, .seal-ids { display: flex; align-items: center; justify-content: space-between; }
+    .seal-row img { display: block; width: 16%; height: 46px; object-fit: contain; filter: grayscale(1) brightness(.78) contrast(3.5); }
+    .seal-row img:nth-child(2) { width: 60%; filter: grayscale(1) brightness(2.45); }
+    .seal-row img:last-child { filter: grayscale(1) invert(1) brightness(1.85); }
+    .seal-ids { border-top: 1px solid #ffffff40; padding-top: 5px; font: 600 10px/14px Arial,sans-serif; }
     .hero-banner button { border: 0; background: transparent; color: white; cursor: pointer; padding: 0; display: grid; place-items: center; }
     .hero-banner .hero-arrow, .hero-nav {
       position: absolute; z-index: 2; background: rgba(4,19,56,.49); border: 1px solid #ffffff70;
@@ -215,23 +217,25 @@
     .hero-toggle::before { content: ''; width: 5px; height: 12px; border-inline: 3px solid white; }
     .hero-toggle[data-paused=true]::before { width: 0; height: 0; border: 7px solid transparent; border-left: 10px solid white; margin-left: 8px; }
     .hero-banner :focus-visible { outline: 3px solid #68deff; outline-offset: 2px; }
+    @media (max-width: 1060px) {
+      .hero-nav { left: 24px; transform: none; }
+      .hero-banner .hero-arrow { top: 47%; }
+    }
     @media (max-width: 640px) {
       .hero-banner { min-height: 330px; }
-      .hero-seals { top: 16px; left: 16px; width: min(354px, 100% - 32px); padding: 10px 12px; gap: 7px; border-radius: 13px; }
-      .seal-row { gap: 10px; }
-      .seal-row img { height: 44px; max-width: 18%; object-fit: contain; }
-      .seal-row img:nth-child(2) { height: 42px; width: 58%; max-width: 58%; }
-      .seal-ids { font-size: 10px; gap: 1px; flex-direction: column; padding-top: 5px; }
-      .hero-banner .hero-arrow { width: 40px; height: 40px; top: 58%; }
+      .hero-seals { bottom: 36px; right: 12px; width: min(224px, 100% - 158px); padding: 7px 9px; gap: 4px; border-radius: 12px; }
+      .seal-row img { height: 34px; }
+      .seal-ids { flex-direction: column; padding-top: 4px; }
+      .hero-banner .hero-arrow { width: 40px; height: 40px; }
       .hero-prev { left: 12px; } .hero-next { right: 12px; }
-      .hero-nav { bottom: 36px; }
+      .hero-nav { left: 12px; bottom: 36px; padding: 0 3px; }
+      .hero-nav button { width: 30px; }
+    }
+    @media (max-width: 359px) {
+      .hero-seals { width: 218px; }
+      .hero-nav { top: 12px; bottom: auto; }
     }
     .hero-team { object-position: center top; }
-    .hero-team[aria-hidden="false"] ~ .hero-seals {
-      top: 12px; left: 16px; width: auto; padding: 8px 12px; border-radius: 12px;
-    }
-    .hero-team[aria-hidden="false"] ~ .hero-seals .seal-ids { display: none; }
-    .hero-team[aria-hidden="false"] ~ .hero-seals img { height: clamp(26px, 4vw, 52px); width: auto; max-width: none; }
     @media (max-width: 900px) {
       .hero-team { inset: auto 0 0; height: min(100% - 40px, 76vw); }
     }
@@ -1645,18 +1649,17 @@
       const slides = root.querySelectorAll('.hero-photo');
       const dots = root.querySelectorAll('.hero-dot');
       const toggle = root.querySelector('.hero-toggle');
-      let current = 0, timer, start, hovering = false;
-      let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let current = 0, timer, start, paused = false, hovering = false;
       function schedule() {
         clearTimeout(timer);
         toggle.dataset.paused = String(paused);
         toggle.title = paused ? 'Включить автопрокрутку' : 'Остановить автопрокрутку';
         toggle.setAttribute('aria-label', toggle.title);
-        if (!paused && !hovering && !document.hidden) timer = setTimeout(() => show(current + 1), 6000);
+        if (!paused && !hovering && !document.hidden) timer = setTimeout(() => show(current + 1), 4500);
       }
       function show(index, manual = false) {
         current = (index + slides.length) % slides.length;
-        if (manual) paused = true;
+        if (manual) hovering = false;
         slides.forEach((slide, i) => {
           slide.setAttribute('aria-hidden', String(i !== current));
           dots[i].setAttribute('aria-current', String(i === current));
@@ -1667,8 +1670,10 @@
       root.querySelector('.hero-prev').onclick = () => show(current - 1, true);
       root.querySelector('.hero-next').onclick = () => show(current + 1, true);
       toggle.onclick = () => { paused = !paused; hovering = false; schedule(); };
-      root.onpointerenter = e => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } };
-      root.onpointerleave = () => { hovering = false; schedule(); };
+      root.querySelectorAll('.hero-arrow, .hero-nav').forEach(control => {
+        control.onpointerenter = e => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } };
+        control.onpointerleave = () => { if (hovering) { hovering = false; schedule(); } };
+      });
       root.onpointerdown = e => { if (e.isPrimary && e.pointerType !== 'mouse') start = e; };
       root.onpointercancel = () => { start = null; };
       root.onpointerup = e => {
